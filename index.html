@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proximus × InnoWave — SteerCo Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --prox-purple: #5B2D9E;
+      --prox-purple-light: #7C3AED;
+      --prox-purple-pale: #EDE9FA;
+      --page-bg: #F5F3FA;
+      --card-bg: #FFFFFF;
+      --card-border: #E2DAF5;
+      --text-primary: #1C1047;
+      --text-secondary: #5B4D7A;
+      --text-muted: #9B8FBA;
+      --green: #0F6E56;
+      --green-bg: #E1F5EE;
+      --green-border: #9FE1CB;
+      --amber: #854F0B;
+      --amber-bg: #FAEEDA;
+      --amber-border: #FAC775;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--page-bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 28px;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo-area { display: flex; align-items: center; gap: 10px; }
+    .logo-badge {
+      background: var(--prox-purple);
+      color: #fff;
+      border-radius: 7px;
+      padding: 5px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .sep { color: var(--card-border); }
+    .header-title { font-size: 13px; color: var(--text-secondary); }
+    .header-meta { display: flex; align-items: center; gap: 14px; }
+    .live-badge {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-radius: 20px;
+      padding: 4px 11px;
+      font-size: 12px;
+      color: var(--green);
+      font-weight: 500;
+    }
+    .live-dot {
+      width: 7px; height: 7px;
+      background: #1D9E75;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .date-label { font-size: 12px; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+
+    /* ── NAV ── */
+    .nav {
+      display: flex;
+      gap: 2px;
+      padding: 0 28px;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--card-border);
+      overflow-x: auto;
+    }
+    .nav-tab {
+      padding: 11px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: none;
+      font-family: 'DM Sans', sans-serif;
+      display: flex; align-items: center; gap: 7px;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--prox-purple); background: var(--prox-purple-pale); border-radius: 8px 8px 0 0; }
+    .nav-tab.active { color: var(--prox-purple); border-bottom-color: var(--prox-purple); font-weight: 600; }
+    .tab-num {
+      background: var(--prox-purple-pale);
+      color: var(--prox-purple);
+      border-radius: 50%;
+      width: 20px; height: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+      font-family: 'DM Mono', monospace;
+    }
+    .nav-tab.active .tab-num { background: var(--prox-purple); color: #fff; }
+
+    /* ── SECTIONS ── */
+    .main { padding: 24px 28px; }
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ── OVERVIEW ── */
+    .overview-header { margin-bottom: 22px; }
+    .overview-header h1 { font-size: 26px; font-weight: 300; margin-bottom: 4px; letter-spacing: -0.3px; }
+    .overview-header h1 strong { font-weight: 700; color: var(--prox-purple); }
+    .overview-header p { font-size: 13px; color: var(--text-muted); }
+
+    .summary-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 22px; }
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 18px;
+      border-top: 3px solid var(--accent-color, var(--prox-purple));
+    }
+    .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-muted); margin-bottom: 8px; }
+    .stat-value { font-size: 30px; font-weight: 300; color: var(--value-color, var(--text-primary)); font-family: 'DM Mono', monospace; line-height: 1; margin-bottom: 5px; }
+    .stat-sub { font-size: 12px; color: var(--text-secondary); }
+
+    .projects-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .project-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-left: 4px solid var(--prox-purple);
+    }
+    .project-card:hover {
+      border-color: #C4B3E8;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(91,45,158,0.08);
+    }
+    .project-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+    .project-name { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+    .project-pm { font-size: 12px; color: var(--text-muted); }
+
+    .status-pill { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; white-space: nowrap; flex-shrink: 0; }
+    .status-green { background: var(--green-bg); border: 1px solid var(--green-border); color: var(--green); }
+    .status-amber { background: var(--amber-bg); border: 1px solid var(--amber-border); color: var(--amber); }
+
+    .progress-bar { height: 4px; background: var(--prox-purple-pale); border-radius: 99px; overflow: hidden; margin: 12px 0 7px; }
+    .progress-fill { height: 100%; border-radius: 99px; background: var(--prox-purple); }
+    .progress-fill.green { background: #1D9E75; }
+    .progress-fill.amber { background: #EF9F27; }
+    .progress-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); }
+    .project-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.6; margin-top: 10px; }
+    .click-hint { font-size: 11px; color: #C4B3E8; margin-top: 12px; }
+
+    /* ── DETAIL ── */
+    .detail-header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+    .back-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.18s;
+    }
+    .back-btn:hover { border-color: var(--prox-purple); color: var(--prox-purple); }
+    .detail-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .detail-title { font-size: 20px; font-weight: 300; }
+    .detail-title strong { color: var(--prox-purple); }
+    .detail-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+    .detail-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+    .detail-left, .detail-right { display: flex; flex-direction: column; gap: 14px; }
+
+    .info-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 18px; }
+    .info-card-title {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--prox-purple); font-weight: 600;
+      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .info-card-title::after { content: ''; flex: 1; height: 1px; background: var(--card-border); }
+
+    .highlight-item { display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-start; }
+    .bullet-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--prox-purple); flex-shrink: 0; margin-top: 6px; opacity: 0.5; }
+    .highlight-text { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+    .highlight-text strong { color: var(--text-primary); font-weight: 600; }
+
+    .risk-item { background: #FEF9F0; border: 1px solid var(--amber-border); border-radius: 10px; padding: 13px; margin-bottom: 10px; }
+    .risk-title { font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #633806; }
+    .risk-mit { font-size: 12px; color: #854F0B; line-height: 1.5; }
+    .risk-mit span { color: #0F6E56; font-weight: 600; }
+
+    .milestone-item { display: flex; gap: 10px; margin-bottom: 11px; align-items: flex-start; }
+    .milestone-icon {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--prox-purple-pale);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: var(--prox-purple); flex-shrink: 0; font-weight: 700;
+    }
+    .milestone-text { font-size: 13px; color: var(--text-secondary); line-height: 1.5; padding-top: 3px; }
+
+    .meta-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #F0EBF9; }
+    .meta-row:last-child { border-bottom: none; }
+    .meta-key { font-size: 12px; color: var(--text-muted); }
+    .meta-val { font-size: 13px; font-weight: 600; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .summary-row { grid-template-columns: 1fr 1fr; }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .main { padding: 16px; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .header { padding: 12px 16px; }
+      .header-title { display: none; }
+      .nav { padding: 0 12px; }
+      .nav-tab { padding: 10px 12px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-area">
+    <div class="logo-badge">Proximus × InnoWave</div>
+    <span class="sep">·</span>
+    <span class="header-title">SteerCo Dashboard</span>
+  </div>
+  <div class="header-meta">
+    <div class="live-badge"><div class="live-dot"></div> 5 May 2026</div>
+    <span class="date-label">Q2 Review</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-tab active" onclick="show('overview')"><span class="tab-num">00</span> Overview</button>
+  <button class="nav-tab" onclick="show('p0')"><span class="tab-num">01</span> Resilience AI</button>
+  <button class="nav-tab" onclick="show('p1')"><span class="tab-num">02</span> RAAP</button>
+  <button class="nav-tab" onclick="show('p2')"><span class="tab-num">03</span> Instabug Analyzer</button>
+  <button class="nav-tab" onclick="show('p3')"><span class="tab-num">04</span> SpeedNotify</button>
+</div>
+
+<div class="main">
+
+  <!-- ── OVERVIEW ── -->
+  <div id="s-overview" class="section active">
+    <div class="overview-header">
+      <h1>Portfolio <strong>Health Overview</strong></h1>
+      <p>InnoWave delivery status · 4 active projects · Updated 4 May 2026</p>
+    </div>
+
+    <div class="summary-row">
+      <div class="stat-card" style="--accent-color:#1D9E75">
+        <div class="stat-label">On Track</div>
+        <div class="stat-value" style="--value-color:#0F6E56">1</div>
+        <div class="stat-sub">Resilience AI — 30% complete</div>
+      </div>
+      <div class="stat-card" style="--accent-color:#EF9F27">
+        <div class="stat-label">Delayed</div>
+        <div class="stat-value" style="--value-color:#854F0B">3</div>
+        <div class="stat-sub">RAAP · Instabug · SpeedNotify</div>
+      </div>
+      <div class="stat-card" style="--accent-color:#5B2D9E">
+        <div class="stat-label">Avg Completion</div>
+        <div class="stat-value">67<span style="font-size:16px;opacity:0.5">%</span></div>
+        <div class="stat-sub">Across all active projects</div>
+      </div>
+      <div class="stat-card" style="--accent-color:#E24B4A">
+        <div class="stat-label">Open Risks</div>
+        <div class="stat-value" style="--value-color:#A32D2D">6</div>
+        <div class="stat-sub">All with active mitigations</div>
+      </div>
+    </div>
+
+    <div class="projects-grid">
+      <div class="project-card" onclick="show('p0')" style="border-left-color:#1D9E75">
+        <div class="project-card-header">
+          <div>
+            <div class="project-name">Resilience AI</div>
+            <div class="project-pm">PM: Anaida Kad · Sponsor: Luciano Cinelli</div>
+          </div>
+          <div class="status-pill status-green">On Track</div>
+        </div>
+        <div class="project-desc">Modernization of AIV, RIDE, ODS, IMT, DashLooper &amp; Power BI. Angular upgrade to v21, LLM uplift to GPT-5.4, AI-enabled querying.</div>
+        <div class="progress-bar"><div class="progress-fill green" style="width:30%"></div></div>
+        <div class="progress-row"><span>Completion</span><span style="font-family:'DM Mono',monospace;color:#1D9E75">30%</span></div>
+        <div class="click-hint">Click to explore →</div>
+      </div>
+
+      <div class="project-card" onclick="show('p1')" style="border-left-color:#EF9F27">
+        <div class="project-card-header">
+          <div>
+            <div class="project-name">RAAP</div>
+            <div class="project-pm">PM: Malini Sharma · Sponsor: Anna Sukhareva</div>
+          </div>
+          <div class="status-pill status-amber">Delayed</div>
+        </div>
+        <div class="project-desc">Resilience maturity scoring on Azure with Databricks, Power Apps, Power BI dashboards and Azure OpenAI conversational analytics.</div>
+        <div class="progress-bar"><div class="progress-fill amber" style="width:50%"></div></div>
+        <div class="progress-row"><span>Completion</span><span style="font-family:'DM Mono',monospace;color:#EF9F27">50%</span></div>
+        <div class="click-hint">Click to explore →</div>
+      </div>
+
+      <div class="project-card" onclick="show('p2')" style="border-left-color:#EF9F27">
+        <div class="project-card-header">
+          <div>
+            <div class="project-name">Instabug Analyzer</div>
+            <div class="project-pm">PM: Aashish Agarwal · Sponsor: Rodrigo Sternberg</div>
+          </div>
+          <div class="status-pill status-amber">Delayed</div>
+        </div>
+        <div class="project-desc">AI-powered bug intelligence: automated extraction, categorization, sentiment analysis, TP reference matching via vector embeddings.</div>
+        <div class="progress-bar"><div class="progress-fill green" style="width:100%"></div></div>
+        <div class="progress-row"><span>Solution delivered — new access challenge</span><span style="font-family:'DM Mono',monospace;color:#1D9E75">100%</span></div>
+        <div class="click-hint">Click to explore →</div>
+      </div>
+
+      <div class="project-card" onclick="show('p3')" style="border-left-color:#EF9F27">
+        <div class="project-card-header">
+          <div>
+            <div class="project-name">SpeedNotify</div>
+            <div class="project-pm">PM: Aashish Agarwal · Sponsor: Ivan Gouverneur</div>
+          </div>
+          <div class="status-pill status-amber">Delayed</div>
+        </div>
+        <div class="project-desc">Edge browser extension for seamless issue reporting. Captures logs, screenshots &amp; metadata. Deployed across ITT, UAT &amp; Production.</div>
+        <div class="progress-bar"><div class="progress-fill amber" style="width:90%"></div></div>
+        <div class="progress-row"><span>User testing ongoing</span><span style="font-family:'DM Mono',monospace;color:#EF9F27">90%</span></div>
+        <div class="click-hint">Click to explore →</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RESILIENCE AI ── -->
+  <div id="s-p0" class="section">
+    <div class="detail-header">
+      <button class="back-btn" onclick="show('overview')">← Back</button>
+      <div style="flex:1">
+        <div class="detail-title-row">
+          <h2 class="detail-title">Resilience AI <strong>·</strong> AIV, RIDE, ODS, IMT, DashLooper</h2>
+          <div class="status-pill status-green">On Track</div>
+        </div>
+        <div class="detail-sub">PM: Anaida Kad · Jan–Dec 2026 · 30% complete</div>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-left">
+        <div class="info-card">
+          <div class="info-card-title">Key Highlights</div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>AIV Stabilization:</strong> Bug fixes, log retention, UI enhancements and Angular upgrade to v21.</div></div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>Cross-Platform Enhancements:</strong> IMT filters, pagination, validations. RIDE LLM upgraded to GPT-5.4.</div></div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>ODS Reliability:</strong> Stable CUML operations, Spark job optimization, DB-driven reporting migration initiated.</div></div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>Power BI &amp; G4G:</strong> Multiple dashboards delivered, production publishing enabled, advanced clustering defined.</div></div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>AIV Revamp Foundation:</strong> Architecture, API strategy, scheduler redesign defined. Infra provisioning initiated.</div></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Risks &amp; Mitigations</div>
+          <div class="risk-item">
+            <div class="risk-title">Dependency on External Teams (UCMDB, Infra, APIs)</div>
+            <div class="risk-mit"><span>Mitigation:</span> Early alignment, parallel Excel-based fallback, staged integration approach.</div>
+          </div>
+          <div class="risk-item">
+            <div class="risk-title">Data Quality &amp; Inconsistencies (FAST domains, NFS, CABR, ARIS)</div>
+            <div class="risk-mit"><span>Mitigation:</span> Data validation layers, stakeholder reviews, controlled ingestion logic.</div>
+          </div>
+          <div class="risk-item">
+            <div class="risk-title">Infrastructure Readiness for AIV Revamp</div>
+            <div class="risk-mit"><span>Mitigation:</span> Parallel local development, pre-approved infra specs, phased deployment plan.</div>
+          </div>
+        </div>
+      </div>
+      <div class="detail-right">
+        <div class="info-card">
+          <div class="info-card-title">Project Info</div>
+          <div class="meta-row"><span class="meta-key">Start Date</span><span class="meta-val">03 Jan 2026</span></div>
+          <div class="meta-row"><span class="meta-key">End Date</span><span class="meta-val">31 Dec 2026</span></div>
+          <div class="meta-row"><span class="meta-key">Completion</span><span class="meta-val" style="color:#0F6E56">30%</span></div>
+          <div class="meta-row"><span class="meta-key">Rebaseline</span><span class="meta-val">N/A</span></div>
+          <div class="meta-row"><span class="meta-key">Sponsor</span><span class="meta-val">Luciano Cinelli</span></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Upcoming Milestones</div>
+          <div class="milestone-item"><div class="milestone-icon">→</div><div class="milestone-text">New AIV: Quick Links, scheduler framework, core APIs</div></div>
+          <div class="milestone-item"><div class="milestone-icon">→</div><div class="milestone-text">Data Integration: UCMDB APIs, NFS, Load Balancer, Splunk</div></div>
+          <div class="milestone-item"><div class="milestone-icon">→</div><div class="milestone-text">Nlyte clean install in UAT environment</div></div>
+          <div class="milestone-item"><div class="milestone-icon">→</div><div class="milestone-text">Advanced G4G Clustering with dependency mapping</div></div>
+          <div class="milestone-item"><div class="milestone-icon">→</div><div class="milestone-text">RIDE agent framework upgrade for performance</div></div>
+          <div class="milestone-item"><div class="milestone-icon">→</div><div class="milestone-text">IMT user authentication feature</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RAAP ── -->
+  <div id="s-p1" class="section">
+    <div class="detail-header">
+      <button class="back-btn" onclick="show('overview')">← Back</button>
+      <div style="flex:1">
+        <div class="detail-title-row">
+          <h2 class="detail-title">RAAP <strong>·</strong> Resilience Analytics &amp; Assurance Platform</h2>
+          <div class="status-pill status-amber">Delayed</div>
+        </div>
+        <div class="detail-sub">PM: Malini Sharma · 50% complete · Milestones shifted</div>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-left">
+        <div class="info-card">
+          <div class="info-card-title">Key Highlights</div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>Architecture finalized</strong> and reviewed by Proximus data tribe, Microsoft and Databricks.</div></div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>Data Pipeline Workaround</strong> for SNOW implemented in absence of EDH. CDM design documented.</div></div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>Power Apps</strong> setup complete with SharePoint flow functional.</div></div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>ODS (Databricks + ADLS)</strong> setup complete. Initial 2 metrics ingested end-to-end.</div></div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>RAP Chat</strong> connected to Databricks — data queryable via conversational interface.</div></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Risks &amp; Mitigations</div>
+          <div class="risk-item">
+            <div class="risk-title">Access to IMD Data</div>
+            <div class="risk-mit"><span>Mitigation:</span> Alignment done with Mauro — database access expected this week.</div>
+          </div>
+          <div class="risk-item">
+            <div class="risk-title">Availability of SNOW Stakeholders</div>
+            <div class="risk-mit"><span>Mitigation:</span> Metrics being built without stakeholder alignment since direct data access is available.</div>
+          </div>
+        </div>
+      </div>
+      <div class="detail-right">
+        <div class="info-card">
+          <div class="info-card-title">Project Info</div>
+          <div class="meta-row"><span class="meta-key">MS2 planned</span><span class="meta-val">3 Apr</span></div>
+          <div class="meta-row"><span class="meta-key">MS2 expected</span><span class="meta-val" style="color:#854F0B">8 May</span></div>
+          <div class="meta-row"><span class="meta-key">MS3 planned</span><span class="meta-val">24 Apr</span></div>
+          <div class="meta-row"><span class="meta-key">MS3 expected</span><span class="meta-val" style="color:#854F0B">30 May</span></div>
+          <div class="meta-row"><span class="meta-key">Completion</span><span class="meta-val" style="color:#854F0B">50%</span></div>
+          <div class="meta-row"><span class="meta-key">Sponsor</span><span class="meta-val">Anna Sukhareva</span></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Upcoming Milestones</div>
+          <div class="milestone-item"><div class="milestone-icon">→</div><div class="milestone-text">RAP Chat: Databricks connection with data available via chat</div></div>
+          <div class="milestone-item"><div class="milestone-icon">→</div><div class="milestone-text">Scale metrics to 58 across SNOW, IMD and PowerApps Questionnaire</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── INSTABUG ── -->
+  <div id="s-p2" class="section">
+    <div class="detail-header">
+      <button class="back-btn" onclick="show('overview')">← Back</button>
+      <div style="flex:1">
+        <div class="detail-title-row">
+          <h2 class="detail-title">Instabug Analyzer <strong>·</strong> AI Bug Intelligence</h2>
+          <div class="status-pill status-amber">Delayed</div>
+        </div>
+        <div class="detail-sub">PM: Aashish Agarwal · 100% delivered — new access challenge identified</div>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-left">
+        <div class="info-card">
+          <div class="info-card-title">Delivered Capabilities</div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>Automated Data Extraction</strong> of user feedback and bug reports via automated pipeline.</div></div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>Structured Data Organization:</strong> App version, device, OS, time, summary, user comments.</div></div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>Translation &amp; Summarization</strong> of user comments into English with AI-generated summaries.</div></div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>AI Categorization</strong> into meaningful categories and subcategories.</div></div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>Sentiment Analysis</strong> across the full bug dataset.</div></div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>TP Reference Matching</strong> via vector embedding similarity with confidence scores.</div></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Risks &amp; Mitigations</div>
+          <div class="risk-item">
+            <div class="risk-title">Access to Instabug (data exposure method changed)</div>
+            <div class="risk-mit"><span>Mitigation:</span> Analyzing post-login scraping without re-captcha. Fallback: API access or scope reduction.</div>
+          </div>
+        </div>
+      </div>
+      <div class="detail-right">
+        <div class="info-card">
+          <div class="info-card-title">Project Info</div>
+          <div class="meta-row"><span class="meta-key">Start Date</span><span class="meta-val">21 Nov 2025</span></div>
+          <div class="meta-row"><span class="meta-key">Original End</span><span class="meta-val">31 Dec 2025</span></div>
+          <div class="meta-row"><span class="meta-key">Rebaseline</span><span class="meta-val">17 Mar 2026</span></div>
+          <div class="meta-row"><span class="meta-key">Completion</span><span class="meta-val" style="color:#0F6E56">100%</span></div>
+          <div class="meta-row"><span class="meta-key">Sponsor</span><span class="meta-val">Rodrigo Sternberg</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SPEEDNOTIFY ── -->
+  <div id="s-p3" class="section">
+    <div class="detail-header">
+      <button class="back-btn" onclick="show('overview')">← Back</button>
+      <div style="flex:1">
+        <div class="detail-title-row">
+          <h2 class="detail-title">SpeedNotify <strong>·</strong> Edge Browser Extension</h2>
+          <div class="status-pill status-amber">Delayed</div>
+        </div>
+        <div class="detail-sub">PM: Aashish Agarwal · 90% complete · Friendly user testing underway</div>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-left">
+        <div class="info-card">
+          <div class="info-card-title">Key Highlights</div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>Extension developed &amp; whitelisted</strong> for production and ITT. Dev version also whitelisted.</div></div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>Dashboard deployed</strong> across ITT, UAT, and Production with database connectivity established.</div></div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>End-to-end integration validated</strong> between extension, backend APIs and dashboard.</div></div>
+          <div class="highlight-item"><div class="bullet-dot"></div><div class="highlight-text"><strong>Friendly user testing</strong> underway with active feedback collection and bug resolution.</div></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Risks &amp; Mitigations</div>
+          <div class="risk-item">
+            <div class="risk-title">Local development blocked inside Proximus — significant round-trip delay</div>
+            <div class="risk-mit"><span>Mitigation:</span> Extension developed externally, published to Edge Store, then tested inside Proximus. Each fix requires full publish-and-approve cycle.</div>
+          </div>
+        </div>
+      </div>
+      <div class="detail-right">
+        <div class="info-card">
+          <div class="info-card-title">Project Info</div>
+          <div class="meta-row"><span class="meta-key">Start Date</span><span class="meta-val">17 Nov 2025</span></div>
+          <div class="meta-row"><span class="meta-key">Original End</span><span class="meta-val">27 Feb 2026</span></div>
+          <div class="meta-row"><span class="meta-key">Rebaseline</span><span class="meta-val" style="color:#854F0B">15 May 2026</span></div>
+          <div class="meta-row"><span class="meta-key">Completion</span><span class="meta-val" style="color:#854F0B">90%</span></div>
+          <div class="meta-row"><span class="meta-key">Sponsor</span><span class="meta-val">Ivan Gouverneur</span></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Upcoming Milestones</div>
+          <div class="milestone-item"><div class="milestone-icon">→</div><div class="milestone-text">Stabilization based on ongoing bug fixes</div></div>
+          <div class="milestone-item"><div class="milestone-icon">→</div><div class="milestone-text">Updated extension versions post validation &amp; approval</div></div>
+          <div class="milestone-item"><div class="milestone-icon">→</div><div class="milestone-text">UAT completion with friendly users</div></div>
+          <div class="milestone-item"><div class="milestone-icon">→</div><div class="milestone-text">Final documentation and project closure</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+  const SECTIONS = ['overview','p0','p1','p2','p3'];
+
+  function show(id) {
+    SECTIONS.forEach(function(s) {
+      document.getElementById('s-' + s).classList.remove('active');
+    });
+    document.querySelectorAll('.nav-tab').forEach(function(t) {
+      t.classList.remove('active');
+    });
+    document.getElementById('s-' + id).classList.add('active');
+    var idx = SECTIONS.indexOf(id);
+    if (idx !== -1) document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
